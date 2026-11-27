@@ -39,6 +39,11 @@
   --lh-body: 1.65;
   --lh-prose: 1.75;
   --lh-heading: 1.15;
+
+  /* Vertical rhythm — every section's top/bottom padding comes from here,
+     so sections read as distinct screens rather than one continuous slab */
+  --section-y: 9.5rem;
+  --section-y-tight: 6.5rem;
 }
 
 /* ============================================
@@ -128,14 +133,20 @@ a {
   box-shadow: 0 8px 24px rgba(212, 0, 0, 0.35);
 }
 
+/* Secondary CTA: deliberately neutral so the solid red primary stays the
+   loudest thing on screen. Was a #5A5A5A border at 3.04:1 — technically
+   passing but almost invisible on black. */
 .btn-outline {
-  border-color: #5A5A5A;
+  border-color: var(--gray);
   color: var(--white);
+  background: rgba(255, 255, 255, 0.03);
 }
 
-.btn-outline:hover {
-  border-color: var(--rosso-corsa);
-  background: rgba(212, 0, 0, 0.1);
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  border-color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 .btn-small {
@@ -147,6 +158,52 @@ a {
 .btn-small:hover {
   background: var(--rosso-corsa);
   box-shadow: 0 6px 18px rgba(212, 0, 0, 0.3);
+}
+
+/* Top-right nav CTA: solid red at rest. On hover it deepens to the darker
+   red while a soft highlight travels across, so the state change reads as
+   the button catching light rather than just swapping colour. */
+.nav-desktop-cta {
+  position: relative;
+  overflow: hidden;
+  background: var(--rosso-corsa);
+  border-color: var(--rosso-corsa);
+  color: var(--white);
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    transform 0.25s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.nav-desktop-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -75%;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.6s var(--ease-out);
+}
+
+.nav-desktop-cta:hover,
+.nav-desktop-cta:focus-visible {
+  background: var(--rosso-dark);
+  border-color: var(--rosso-dark);
+  box-shadow: 0 8px 22px rgba(212, 0, 0, 0.45);
+}
+
+.nav-desktop-cta:hover::after,
+.nav-desktop-cta:focus-visible::after {
+  left: 125%;
 }
 
 .btn-arrow {
@@ -284,9 +341,9 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
-  gap: 3rem;
-  padding-top: 5rem;
-  padding-bottom: 5rem;
+  gap: 4rem;
+  padding-top: var(--section-y);
+  padding-bottom: var(--section-y);
 }
 
 .eyebrow {
@@ -388,6 +445,24 @@ a {
   font-size: var(--text-xs);
 }
 
+/* Bottom-right badge. Used on About, where the photo's bottom-left is the red
+   Corvette — a red badge there loses all contrast. Bottom-right lands it on
+   the pale showroom floor instead. */
+.badge--br {
+  left: auto;
+  right: 0;
+}
+
+/* Desktop only: flip the photo to the left edge so the right-hand badge
+   overhangs the gutter, mirroring the home hero. Below 900px the photo is
+   already full-bleed, so the badge just sits on its lower-right corner. */
+@media (min-width: 901px) {
+  .hero-media--mirror .hero-photo {
+    left: 0;
+    right: auto;
+  }
+}
+
 /* ============================================
    Audience strip
    ============================================ */
@@ -404,7 +479,7 @@ a {
 
 .audience-item {
   display: block;
-  padding: 1.5rem 1.5rem 1.5rem 1.25rem;
+  padding: 2.5rem 1.75rem 2.5rem 1.5rem;
   border-left: 3px solid transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -451,13 +526,13 @@ a {
    Program cards
    ============================================ */
 .program-inner {
-  padding-top: 5rem;
-  padding-bottom: 5rem;
+  padding-top: var(--section-y);
+  padding-bottom: var(--section-y);
 }
 
 .program-intro {
   max-width: 56rem;
-  margin: 0 auto 4rem;
+  margin: 0 auto 5rem;
   text-align: center;
 }
 
@@ -593,9 +668,9 @@ a {
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-top: 3rem;
-  padding-bottom: 3rem;
-  gap: 2rem;
+  padding-top: var(--section-y-tight);
+  padding-bottom: var(--section-y-tight);
+  gap: 2.5rem;
 }
 
 .stat {
@@ -624,13 +699,13 @@ a {
    Story
    ============================================ */
 .story-inner {
-  padding-top: 5rem;
-  padding-bottom: 5rem;
+  padding-top: var(--section-y);
+  padding-bottom: var(--section-y);
 }
 
 .story-intro {
   max-width: 56rem;
-  margin: 0 auto 3rem;
+  margin: 0 auto 4rem;
   text-align: center;
 }
 
@@ -688,8 +763,8 @@ a {
 }
 
 .cta-inner {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: var(--section-y-tight);
+  padding-bottom: var(--section-y-tight);
   text-align: center;
 }
 
@@ -724,7 +799,7 @@ a {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
   gap: 3rem;
-  padding-top: 4rem;
+  padding-top: var(--section-y-tight);
   padding-bottom: 3.5rem;
 }
 
@@ -881,6 +956,11 @@ a {
    Responsive
    ============================================ */
 @media (max-width: 900px) {
+  :root {
+    --section-y: 7rem;
+    --section-y-tight: 5rem;
+  }
+
   .nav {
     position: relative;
     justify-content: center;
@@ -964,8 +1044,6 @@ a {
   .hero-inner {
     grid-template-columns: 1fr;
     gap: 2.5rem;
-    padding-top: 3rem;
-    padding-bottom: 3rem;
   }
 
   .hero-media {
@@ -1000,6 +1078,11 @@ a {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --section-y: 5.5rem;
+    --section-y-tight: 4rem;
+  }
+
   .audience-grid {
     grid-template-columns: 1fr;
   }
@@ -1076,11 +1159,6 @@ a {
     gap: 3rem;
   }
 
-  .program-inner {
-    padding-top: 3.5rem;
-    padding-bottom: 3.5rem;
-  }
-
   .program-intro {
     margin-bottom: 3rem;
   }
@@ -1102,7 +1180,6 @@ a {
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 2.5rem;
-    padding-top: 3rem;
     padding-bottom: 2.5rem;
     text-align: center;
   }
@@ -1121,11 +1198,6 @@ a {
     text-align: center;
   }
 
-  .story-inner {
-    padding-top: 3.5rem;
-    padding-bottom: 3.5rem;
-  }
-
   .story-body p {
     font-size: 1rem;
   }
@@ -1133,11 +1205,6 @@ a {
   .pull-quote {
     margin-top: 2.5rem;
     padding: 1.25rem 0 1.25rem 1.25rem;
-  }
-
-  .cta-inner {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
   }
 
   .cta-inner .btn {
