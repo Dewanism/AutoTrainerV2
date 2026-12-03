@@ -42,8 +42,8 @@
 
   /* Vertical rhythm — every section's top/bottom padding comes from here,
      so sections read as distinct screens rather than one continuous slab */
-  --section-y: 9.5rem;
-  --section-y-tight: 6.5rem;
+  --section-y: 7.25rem;
+  --section-y-tight: 4.75rem;
   /* Short horizontal strips that sit directly under a hero (the audience
      links on Home, the stats on About). Shared so both pages have the same
      band height in the same slot. */
@@ -350,9 +350,9 @@ a {
    ============================================ */
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
-  gap: 4rem;
+  gap: 3rem;
   padding-top: var(--section-y);
   /* Short bottom padding so the strip below reads as attached to the hero
      rather than as a separate band floating under it. */
@@ -404,7 +404,7 @@ a {
 }
 
 .hero-sub {
-  max-width: 34ch;
+  max-width: 38ch;
   margin: 0 0 2rem;
   color: var(--gray);
   font-size: var(--text-xl);
@@ -434,6 +434,31 @@ a {
   border-radius: 6px;
 }
 
+/* Mirrored hero. Used on About: photo left, copy right. The columns are
+   closer to even and the gap is tighter than the default hero, so the two
+   halves read as one unit instead of drifting apart. */
+.hero-inner--reverse {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
+}
+
+.hero-inner--reverse .hero-media {
+  order: -1;
+  /* Capped and pushed to the inner edge so the photo keeps its tall 4:5 crop
+     and sits right up against the copy instead of stretching to fill. */
+  max-width: 470px;
+  width: 100%;
+  justify-self: end;
+}
+
+/* No side offset here. The default hero insets the photo to leave a strip for
+   the badge; mirrored, that strip would open a hole between photo and copy. */
+.hero-inner--reverse .hero-photo {
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+
 .badge {
   position: absolute;
   left: 0;
@@ -458,43 +483,48 @@ a {
   font-size: var(--text-xs);
 }
 
-/* Bottom-right badge. Used on About, where the photo's bottom-left is the red
-   Corvette and a red badge there loses all contrast. Bottom-right lands it on
-   the pale showroom floor. The photo itself stays put so it does not shift
-   position when moving between Home and About. */
-.badge--br {
-  left: auto;
-  right: 0;
+/* Top-left badge. Used on About, where the photo's lower half is the red
+   Corvette and a red badge there loses all contrast. The top-left corner is
+   bright showroom glass and ceiling, so the red reads cleanly against it. The
+   photo itself stays put so it does not shift position between Home and About. */
+.badge--tl {
+  top: 2rem;
+  bottom: auto;
 }
 
 /* ============================================
    Audience strip
    ============================================ */
+/* No fill of any kind. The strip is an outlined panel docked under the hero:
+   it keeps the hero's black and is drawn only with a hairline outline, the
+   same 6px radius as the hero photo. Structure does the separating, not
+   colour, so nothing competes with the hero above it. */
 .audience {
-  background: var(--charcoal);
-  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--band-y);
 }
 
 .audience-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  counter-reset: audience;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  /* Clips the cells' hover rule to the rounded corners. */
+  overflow: hidden;
 }
 
 .audience-item {
   position: relative;
   display: block;
-  padding: var(--band-y) 1.5rem;
+  /* Extra right padding reserves the gutter the index numeral sits in. */
+  padding: var(--band-y) 3.25rem var(--band-y) 1.5rem;
   border-left: 1px solid transparent;
   transition: background-color 0.25s var(--ease-out);
 }
 
-.audience-item + .audience-item,
-.audience-item:first-child {
+/* Only the inner dividers. The panel's own outline supplies the outer edges. */
+.audience-item + .audience-item {
   border-left-color: var(--line);
-}
-
-.audience-item:last-child {
-  border-right: 1px solid var(--line);
 }
 
 /* Red rule wipes across the top on hover, same left-origin motion as the
@@ -518,10 +548,36 @@ a {
   transform: scaleX(1);
 }
 
+/* Hover lifts the cell with a barely-there wash rather than a block of
+   charcoal, so the red rule and the numeral carry the state change. */
 .audience-item:hover,
 .audience-item:focus-visible,
 .audience-item:active {
-  background: var(--graphite);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* Quiet index numeral in the top-right gutter. It gives the strip an
+   editorial, directory-like character without adding a second bright element
+   that would compete with the hero. */
+.audience-item::after {
+  counter-increment: audience;
+  content: "0" counter(audience);
+  position: absolute;
+  top: var(--band-y);
+  right: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  /* Dimmer than the body gray so it recedes, but still 4.7:1 on charcoal. */
+  color: #808080;
+  transition: color 0.25s var(--ease-out);
+}
+
+.audience-item:hover::after,
+.audience-item:focus-visible::after,
+.audience-item:active::after {
+  color: var(--rosso-text);
 }
 
 .audience-item h2 {
@@ -685,17 +741,18 @@ a {
    Stats band
    ============================================ */
 .stats {
-  background: var(--charcoal);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  /* Same outlined-panel treatment as Home's audience strip, so the two pages
+     match in this slot. */
+  padding-bottom: var(--band-y);
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-top: var(--band-y);
-  padding-bottom: var(--band-y);
+  padding: var(--band-y) 1.5rem;
   gap: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 .stat {
@@ -1092,8 +1149,8 @@ a {
    ============================================ */
 @media (max-width: 900px) {
   :root {
-    --section-y: 7rem;
-    --section-y-tight: 5rem;
+    --section-y: 5.5rem;
+    --section-y-tight: 4rem;
     --band-y: 2rem;
   }
 
@@ -1188,6 +1245,13 @@ a {
     margin: 0 auto;
   }
 
+  /* Stacked, copy leads on both pages, so drop the mirrored hero's flip. */
+  .hero-inner--reverse .hero-media {
+    order: 0;
+    max-width: 440px;
+    justify-self: center;
+  }
+
   .hero-photo {
     left: 0;
     right: 0;
@@ -1215,8 +1279,8 @@ a {
 
 @media (max-width: 640px) {
   :root {
-    --section-y: 5.5rem;
-    --section-y-tight: 4rem;
+    --section-y: 4.25rem;
+    --section-y-tight: 3.25rem;
     --band-y: 1.75rem;
   }
 
@@ -1224,22 +1288,14 @@ a {
     grid-template-columns: 1fr;
   }
 
-  /* Every row gets both side edges so the stack reads as one box;
-     border-left-color is left alone here so :hover/:active can still turn it red */
+  /* Stacked, the panel outline supplies the outer edges, so rows only need a
+     rule between them and the vertical dividers come off. */
   .audience-item {
-    border-left-color: var(--line);
-    border-right: 3px solid var(--line);
+    border-left-color: transparent;
   }
 
   .audience-item + .audience-item {
     border-top: 1px solid var(--line);
-  }
-
-  .audience-item:hover,
-  .audience-item:active {
-    border-left-color: var(--rosso-corsa);
-    border-right-color: var(--rosso-corsa);
-    background: var(--graphite);
   }
 
   .hero-actions .btn {
@@ -1273,8 +1329,8 @@ a {
   }
 
   .hero-inner {
-    padding-top: 4.5rem;
-    padding-bottom: 3.5rem;
+    padding-top: 3.25rem;
+    padding-bottom: 2.75rem;
   }
 
   .signature {
